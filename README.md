@@ -5,6 +5,8 @@ Un'app web leggera per gestire le liste dei bagagli per i viaggi di famiglia.
 ## ✨ Caratteristiche
 - **Liste di partenza**: per stagione (Inverno, Estate, Primavera, Autunno) più i moduli da combinare (Mare, Montagna/Neve, Città, Con il cane, Aereo, Auto lunga), senza doppioni.
 - **Liste base modificabili**: dall'app (*⚙️ Modifica liste base*) o con *📌 Ricorda anche per i prossimi viaggi*.
+- **Sezioni**: Lista (quella aperta), Viaggi, Nuova, Impostazioni. Su ogni categoria c'è il tasto **＋** per aggiungere un oggetto lì.
+- **Chi sta facendo cosa**: con la famiglia collegata vedi quale lista ha aperto l'altro telefono e se la sta modificando.
 - **Quantità**: automatiche in base ai giorni per calze, mutande, pannolini…; si cambiano toccando "x7".
 - **Nascondi già presi**, **Annulla** dopo un'eliminazione, **Duplica** un viaggio con le spunte azzerate.
 - **Famiglia**: con il *codice famiglia* i telefoni vedono le stesse liste e le spunte dell'altro in tempo reale.

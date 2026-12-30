@@ -1,5 +1,5 @@
 // Cambia la versione quando aggiorni l'app, così i telefoni scaricano i file nuovi
-const CACHE = 'travelpack-v4';
+const CACHE = 'travelpack-v5';
 const FILES = ['./', 'index.html', 'manifest.json', 'firebase-config.js', 'icon.png', 'icon-192.png', 'icon.svg'];
 
 // Librerie Firebase per la condivisione in famiglia (salvate per poter aprire l'app anche offline)

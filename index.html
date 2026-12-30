@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>TravelPack Pro</title>
 
     <!-- CONFIGURAZIONE PWA SMARTPHONE -->
@@ -27,56 +27,110 @@
             --primary: #2a9d8f; --secondary: #264653; --accent: #e9c46a;
             --danger: #e76f51; --bg: #f0f2f5; --white: #ffffff;
         }
-        body { font-family: -apple-system, system-ui, sans-serif; background: var(--bg); margin: 0; padding: 10px; color: var(--secondary); -webkit-tap-highlight-color: transparent; }
-        .container { max-width: 600px; margin: 0 auto; padding-bottom: 80px; }
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, system-ui, sans-serif; background: var(--bg); margin: 0; padding: 10px 10px calc(84px + env(safe-area-inset-bottom)); color: var(--secondary); -webkit-tap-highlight-color: transparent; }
+        .container { max-width: 600px; margin: 0 auto; }
         .card { background: var(--white); border-radius: 12px; padding: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
-        h1 { text-align: center; color: var(--primary); margin: 10px 0; font-size: 1.5rem; }
+        h1 { text-align: center; color: var(--primary); margin: 6px 0 12px; font-size: 1.3rem; }
+        h2 { font-size: 1.15rem; margin: 4px 0 12px; }
         label { display: block; font-size: 0.75rem; font-weight: bold; margin-bottom: 4px; opacity: 0.8; text-transform: uppercase; }
-        input, select { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box; outline: none; background: white; color: var(--secondary); }
-        .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        input, select { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; outline: none; background: white; color: var(--secondary); }
         .btn { border: none; border-radius: 8px; padding: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
-        .btn-main { background: var(--primary); color: white; width: 100%; }
-        .btn-save { background: var(--secondary); color: white; margin-top: 10px; width: 100%; }
+        .btn-main { background: var(--primary); color: white; }
+        .btn-dark { background: var(--secondary); color: white; }
         .btn-light { background: #e9ecef; color: var(--secondary); }
-        .total-progress { margin: 20px 0; text-align: center; }
-        .bar-outer { background: #ddd; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 5px; }
+        .btn-danger { background: none; color: var(--danger); }
+        .wide { width: 100%; }
+        .row { display: flex; gap: 8px; }
+        .row > * { flex: 1; }
+        .hint { font-size: 0.8rem; opacity: 0.7; margin: 6px 0 12px; }
+        .tab[hidden] { display: none; }
+
+        /* Barra in basso con le sezioni */
+        .tabbar { position: fixed; left: 0; right: 0; bottom: 0; background: white; display: flex; justify-content: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+        .tabbar button { flex: 1; max-width: 150px; background: none; border: none; padding: 9px 4px 10px; font-size: 0.72rem; color: #8a96a0; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .tabbar button .ic { font-size: 1.35rem; filter: grayscale(1); opacity: 0.7; }
+        .tabbar button.on { color: var(--primary); }
+        .tabbar button.on .ic { filter: none; opacity: 1; }
+
+        /* Lista aperta */
+        .trip-head { position: relative; }
+        .trip-kicker { font-size: 0.7rem; font-weight: bold; text-transform: uppercase; opacity: 0.6; }
+        .trip-name { font-size: 1.35rem; font-weight: 800; margin: 2px 0 4px; }
+        .trip-meta { font-size: 0.85rem; opacity: 0.75; margin-bottom: 10px; }
+        .bar-outer { background: #e3e6e9; height: 12px; border-radius: 6px; overflow: hidden; }
         .bar-inner { background: var(--primary); height: 100%; width: 0%; transition: 0.5s; }
-        .hide-toggle { margin-top: 10px; padding: 8px 14px; border-radius: 20px; }
+        .trip-perc { font-size: 0.85rem; font-weight: bold; margin-top: 5px; }
+        .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+        .pill { padding: 8px 12px; border-radius: 20px; font-size: 0.82rem; }
+        .sync-pill, .sync-line { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; margin-top: 8px; }
+        .sync-line { font-size: 0.9rem; margin: 0 0 10px; }
+        .sync-pill::before, .sync-line::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--dot, #999); display: inline-block; flex-shrink: 0; }
+        .who { font-size: 0.85rem; background: #fff6dc; border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+        .banner { background: #fff6dc; border: 1px solid #f1dc9c; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+        .banner span { flex: 1; }
+        .banner .btn { padding: 8px 12px; }
+        .banner[hidden] { display: none; }
+        .empty { text-align: center; padding: 30px 15px; }
+        .empty .big { font-size: 2.5rem; }
+
         .cat-card { background: white; border-radius: 10px; margin-bottom: 10px; overflow: hidden; border: 1px solid #eee; }
-        .cat-header { background: #f8f9fa; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border-bottom: 1px solid #eee; }
-        .cat-title { font-weight: bold; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+        .cat-header { background: #f8f9fa; padding: 8px 8px 8px 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border-bottom: 1px solid #eee; gap: 8px; }
+        .cat-title { font-weight: bold; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; flex: 1; }
         .cat-perc { font-size: 0.75rem; background: var(--accent); padding: 2px 6px; border-radius: 4px; font-weight: bold; }
-        .cat-content { display: block; }
+        .cat-add { background: var(--primary); color: white; border: none; border-radius: 8px; width: 34px; height: 34px; font-size: 1.3rem; line-height: 1; cursor: pointer; flex-shrink: 0; }
+        .cat-add.open { background: var(--secondary); }
         .cat-content.hidden { display: none; }
         .cat-done { padding: 10px 15px; font-size: 0.85rem; opacity: 0.6; }
+        .inline-add { padding: 10px 12px; background: #eef8f6; border-bottom: 1px solid #dcefeb; }
+        .inline-add .row input { margin-bottom: 8px; }
+        .inline-add .ia-qty { flex: 0 0 64px; }
+        .inline-add .ia-ok { flex: 0 0 auto; margin-bottom: 8px; }
+        .pin-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; margin: 0; text-transform: none; font-weight: normal; opacity: 1; }
+        .pin-row input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
         .item-row { display: flex; align-items: center; padding: 10px 15px; border-bottom: 1px solid #f9f9f9; gap: 10px; }
         .item-row.checked .item-name { text-decoration: line-through; opacity: 0.4; }
-        .item-name { flex-grow: 1; font-size: 0.95rem; }
+        .item-name { flex-grow: 1; font-size: 0.95rem; cursor: pointer; }
         .item-row input[type="checkbox"] { width: 24px; height: 24px; margin: 0; accent-color: var(--primary); flex-shrink: 0; }
         .btn-del { color: var(--danger); background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 5px; }
-        .archive-area { border-top: 2px dashed #ccc; margin-top: 20px; padding-top: 20px; }
         .qty-tag { color: var(--primary); font-weight: bold; font-size: 0.85rem; cursor: pointer; padding: 2px 6px; border-radius: 6px; background: #e8f5f3; flex-shrink: 0; }
         .qty-tag.custom { background: var(--primary); color: white; }
-        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-        .chip { display: inline-flex; align-items: center; margin: 0; padding: 7px 11px; border: 1px solid #ddd; border-radius: 20px; font-size: 0.85rem; font-weight: normal; text-transform: none; opacity: 1; cursor: pointer; user-select: none; }
+
+        /* Viaggi */
+        .trip-card { background: white; border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 10px; border: 2px solid transparent; }
+        .trip-card.open { border-color: var(--primary); }
+        .trip-card .t-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; cursor: pointer; }
+        .trip-card .t-name { font-weight: 800; font-size: 1.05rem; }
+        .trip-card .t-perc { font-weight: bold; color: var(--primary); }
+        .trip-card .t-meta { font-size: 0.8rem; opacity: 0.7; margin: 3px 0 8px; cursor: pointer; }
+        .trip-card .bar-outer { height: 7px; }
+        .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .badge { font-size: 0.72rem; background: #eef1f3; padding: 3px 8px; border-radius: 10px; }
+        .badge.here { background: var(--primary); color: white; }
+        .badge.other { background: var(--accent); }
+        .t-actions { display: flex; gap: 8px; margin-top: 10px; }
+        .t-actions .btn { padding: 8px 10px; font-size: 0.8rem; }
+
+        /* Nuova lista */
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+        .chip { display: inline-flex; align-items: center; margin: 0; padding: 8px 12px; border: 1px solid #ddd; border-radius: 20px; font-size: 0.88rem; font-weight: normal; text-transform: none; opacity: 1; cursor: pointer; user-select: none; background: white; }
         .chip input { display: none; }
         .chip.on { background: var(--primary); color: white; border-color: var(--primary); }
-        .pin-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; margin: 2px 0 4px; text-transform: none; font-weight: normal; opacity: 1; }
-        .pin-row input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
+        .preview { background: #f8f9fa; border-radius: 10px; padding: 12px; font-size: 0.85rem; margin-bottom: 12px; }
+        .preview b { font-size: 1rem; }
+        .preview .src { margin: 6px 0; }
+        .preview .cats { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        .preview .cats span { background: white; border: 1px solid #e3e6e9; border-radius: 8px; padding: 2px 7px; font-size: 0.78rem; }
+        .step { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: white; font-size: 0.75rem; align-items: center; justify-content: center; margin-right: 6px; vertical-align: middle; }
+
+        /* Impostazioni */
+        .fam-code { font-family: ui-monospace, Menlo, monospace; font-size: 1.3rem; letter-spacing: 2px; text-align: center; background: #f8f9fa; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
         details summary { font-weight: bold; cursor: pointer; padding: 4px 0; }
-        .hint { font-size: 0.8rem; opacity: 0.7; margin: 8px 0 12px; }
         .base-cat { font-weight: bold; font-size: 0.85rem; margin: 12px 0 4px; }
         .base-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 0 4px 10px; border-bottom: 1px solid #f3f3f3; font-size: 0.9rem; }
-        .badge { font-size: 0.7rem; background: var(--accent); padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
-        .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(120px); background: var(--secondary); color: white; padding: 12px 16px; border-radius: 10px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.25); transition: transform 0.25s; max-width: calc(100% - 32px); box-sizing: border-box; z-index: 10; font-size: 0.9rem; }
+
+        .toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(200px); background: var(--secondary); color: white; padding: 12px 16px; border-radius: 10px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.25); transition: transform 0.25s; max-width: calc(100% - 32px); z-index: 10; font-size: 0.9rem; }
         .toast.show { transform: translateX(-50%) translateY(0); }
-        .sync-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; margin-top: 8px; opacity: 0.85; }
-        .sync-pill::before, .sync-line::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--dot, #999); display: inline-block; }
-        .sync-line { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; margin-bottom: 10px; }
-        .fam-code { font-family: ui-monospace, Menlo, monospace; font-size: 1.3rem; letter-spacing: 2px; text-align: center; background: #f8f9fa; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
-        .fam-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .fam-btns .btn { margin: 0; }
         .toast button { background: none; border: none; color: var(--accent); font-weight: bold; font-size: 0.9rem; cursor: pointer; padding: 0; white-space: nowrap; }
     </style>
 </head>
@@ -85,95 +139,101 @@
 <div class="container">
     <h1>🧳 TravelPack Pro</h1>
 
-    <div class="card">
-        <label>Nome Viaggio / Meta</label>
-        <input type="text" id="meta-name" placeholder="Es: Capodanno, Vacanza Mare...">
+    <!-- Avviso: l'altro telefono sta modificando un'altra lista -->
+    <div class="banner" id="presence-banner" hidden><span id="presence-text"></span><button class="btn btn-main" id="presence-open">APRI</button></div>
 
-        <div class="setup-grid">
-            <div>
-                <label>Stagione</label>
-                <select id="season">
-                    <option value="inverno">❄️ Inverno</option>
-                    <option value="estate">☀️ Estate</option>
-                    <option value="primavera">🌸 Primavera</option>
-                    <option value="autunno">🍂 Autunno</option>
-                </select>
-            </div>
-            <div>
-                <label>Giorni</label>
-                <input type="number" id="days-count" value="7" min="1">
+    <!-- ============ LISTA APERTA ============ -->
+    <section class="tab" id="tab-lista">
+        <div class="card empty" id="lista-empty">
+            <div class="big">🧳</div>
+            <p><b>Nessuna lista aperta</b></p>
+            <div class="row">
+                <button class="btn btn-main" onclick="showTab('nuova')">➕ Nuova lista</button>
+                <button class="btn btn-light" onclick="showTab('viaggi')">📚 Apri un viaggio</button>
             </div>
         </div>
-        <label>Aggiungi anche</label>
-        <!-- I moduli vengono creati dal codice (Mare, Montagna, Cane...) -->
-        <div class="chips" id="module-chips"></div>
-        <button class="btn btn-main" onclick="createNewTrip()">GENERA LISTA</button>
-    </div>
-
-    <div class="total-progress" id="progress-area" style="display:none;">
-        <span id="total-text" style="font-weight: bold;">Valigia: 0%</span>
-        <div class="bar-outer"><div class="bar-inner" id="total-bar"></div></div>
-        <div>
-            <button class="btn btn-light hide-toggle" onclick="renameTrip()">✏️ Rinomina</button>
-            <button class="btn btn-light hide-toggle" id="days-btn" onclick="changeDays()">📅 7 giorni</button>
-            <button class="btn btn-light hide-toggle" id="hide-toggle" onclick="toggleHideChecked()">🙈 Nascondi già presi</button>
-        </div>
-        <div><span class="sync-pill" id="sync-pill" style="display:none"></span></div>
-    </div>
-
-    <div id="list-container"></div>
-
-    <div class="card" id="add-item-area" style="display:none;">
-        <label>Aggiungi altro</label>
-        <div style="display:flex; gap:5px;">
-            <input type="text" id="new-item-name" placeholder="Es: Ombrello">
-            <input type="number" id="new-item-qty" placeholder="Qtà" min="1" style="width:64px; flex-shrink:0;">
-        </div>
-        <div style="display:flex; gap:5px;">
-            <!-- Le categorie vengono riempite dal codice con quelle della lista attuale -->
-            <select id="new-item-cat" onchange="onCategoryChange()"></select>
-            <button class="btn btn-main" onclick="addItem()" style="width:56px; flex-shrink:0; margin-bottom:10px;">+</button>
-        </div>
-        <label class="pin-row"><input type="checkbox" id="pin-item"> 📌 Ricorda anche per i prossimi viaggi</label>
-        <div style="margin-top:10px; display:flex; gap:5px;">
-            <button class="btn btn-save" id="save-btn" onclick="saveCurrentTripToArchive()">💾 Salva sul mio telefono</button>
-            <button class="btn btn-main" style="margin-top:10px" id="share-btn" onclick="generaLinkCondividibile()">🔗 Invia una copia</button>
-        </div>
-    </div>
-
-    <div class="card archive-area">
-        <label id="archive-label">I tuoi viaggi salvati</label>
-        <select id="archive-select"></select>
-        <div class="grid-3">
-            <button class="btn btn-save" onclick="loadTripFromArchive()">CARICA</button>
-            <button class="btn btn-save" onclick="duplicateFromArchive()">DUPLICA</button>
-            <button class="btn btn-save" style="background:#888" onclick="deleteFromArchive()">ELIMINA</button>
-        </div>
-        <div class="hint" id="archive-hint">"Duplica" crea un nuovo viaggio con la stessa lista, ma senza spunte.</div>
-    </div>
-
-    <div class="card" id="family-card">
-        <label>👨‍👩‍👧 Famiglia e telefoni</label>
-        <!-- Riempito dal codice: collega i telefoni con il codice famiglia (lo stesso di MenuCasa) -->
-        <div id="family-view"></div>
-    </div>
-
-    <div class="card">
-        <details id="base-lists">
-            <summary>⚙️ Modifica liste base</summary>
-            <div class="hint">Sono le liste di partenza usate da "Genera lista". Le modifiche valgono per i prossimi viaggi, non per quello aperto.</div>
-            <select id="base-list-select" onchange="renderBaseList()"></select>
-            <div id="base-list-view"></div>
-            <label style="margin-top:14px">Aggiungi a questa lista</label>
-            <input type="text" id="base-new-name" placeholder="Es: Power bank">
-            <div style="display:flex; gap:5px;">
-                <select id="base-new-cat"></select>
-                <button class="btn btn-main" onclick="addBaseItem()" style="width:56px; flex-shrink:0; margin-bottom:10px;">+</button>
+        <div id="lista-main" hidden>
+            <div class="card trip-head">
+                <div class="trip-kicker" id="trip-kicker">Lista aperta</div>
+                <div class="trip-name" id="trip-name"></div>
+                <div class="trip-meta" id="trip-meta"></div>
+                <div class="bar-outer"><div class="bar-inner" id="total-bar"></div></div>
+                <div class="trip-perc" id="total-text"></div>
+                <div class="sync-pill" id="sync-pill" style="display:none"></div>
+                <div class="who" id="trip-presence" hidden></div>
+                <div class="pill-row">
+                    <button class="btn btn-light pill" onclick="renameTrip()">✏️ Rinomina</button>
+                    <button class="btn btn-light pill" id="days-btn" onclick="changeDays()">📅 7 giorni</button>
+                    <button class="btn btn-light pill" id="hide-toggle" onclick="toggleHideChecked()">🙈 Nascondi già presi</button>
+                </div>
             </div>
-            <button class="btn btn-light" id="base-reset" style="width:100%" onclick="resetBaseList()">↩️ Ripristina lista originale</button>
-        </details>
-    </div>
+            <div class="hint" style="text-align:center">Tocca <b>＋</b> su una categoria per aggiungere un oggetto lì</div>
+            <div id="list-container"></div>
+            <button class="btn btn-light wide" onclick="addCategory()" style="margin-bottom:12px">➕ Aggiungi una categoria</button>
+            <div class="row">
+                <button class="btn btn-dark" id="save-btn" onclick="saveCurrentTripToArchive()">💾 Salva sul telefono</button>
+                <button class="btn btn-main" id="share-btn" onclick="generaLinkCondividibile()">🔗 Invia una copia</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ VIAGGI ============ -->
+    <section class="tab" id="tab-viaggi" hidden>
+        <h2 id="trips-title">📚 Viaggi</h2>
+        <div class="hint" id="trips-hint"></div>
+        <div id="trips-view"></div>
+    </section>
+
+    <!-- ============ NUOVA LISTA ============ -->
+    <section class="tab" id="tab-nuova" hidden>
+        <h2>➕ Nuova lista</h2>
+        <div class="card">
+            <label><span class="step">1</span>Nome del viaggio</label>
+            <input type="text" id="new-name" placeholder="Es: Parabiago, Vacanza mare..." autocomplete="off">
+            <label><span class="step">2</span>Stagione</label>
+            <div class="chips" id="season-chips"></div>
+            <label><span class="step">3</span>Che viaggio è? <span style="text-transform:none; font-weight:normal">(anche più di uno)</span></label>
+            <div class="chips" id="module-chips"></div>
+            <label><span class="step">4</span>Giorni</label>
+            <input type="number" id="new-days" value="7" min="1" inputmode="numeric">
+            <div class="preview" id="new-preview"></div>
+            <button class="btn btn-main wide" onclick="createNewTrip()">✅ Crea la lista</button>
+            <div class="hint" id="new-hint"></div>
+        </div>
+    </section>
+
+    <!-- ============ IMPOSTAZIONI ============ -->
+    <section class="tab" id="tab-altro" hidden>
+        <h2>⚙️ Impostazioni</h2>
+        <div class="card" id="family-card">
+            <label>👨‍👩‍👧 Famiglia e telefoni</label>
+            <!-- Riempito dal codice: collega i telefoni con il codice famiglia (lo stesso di MenuCasa) -->
+            <div id="family-view"></div>
+        </div>
+        <div class="card">
+            <details id="base-lists">
+                <summary>📝 Modifica liste base</summary>
+                <div class="hint">Sono le liste di partenza usate da "Nuova lista". Le modifiche valgono per i prossimi viaggi, non per quelli già creati.</div>
+                <select id="base-list-select" onchange="renderBaseList()"></select>
+                <div id="base-list-view"></div>
+                <label style="margin-top:14px">Aggiungi a questa lista</label>
+                <input type="text" id="base-new-name" placeholder="Es: Power bank">
+                <div class="row">
+                    <select id="base-new-cat"></select>
+                    <button class="btn btn-main" onclick="addBaseItem()" style="flex:0 0 56px; margin-bottom:10px;">+</button>
+                </div>
+                <button class="btn btn-light wide" id="base-reset" onclick="resetBaseList()">↩️ Ripristina lista originale</button>
+            </details>
+        </div>
+    </section>
 </div>
+
+<nav class="tabbar">
+    <button data-tab="lista" onclick="showTab('lista')"><span class="ic">🧳</span>Lista</button>
+    <button data-tab="viaggi" onclick="showTab('viaggi')"><span class="ic">📚</span>Viaggi</button>
+    <button data-tab="nuova" onclick="showTab('nuova')"><span class="ic">➕</span>Nuova</button>
+    <button data-tab="altro" onclick="showTab('altro')"><span class="ic">⚙️</span>Impostazioni</button>
+</nav>
 
 <div class="toast" id="toast"><span id="toast-text"></span><button id="toast-btn"></button></div>
 
@@ -185,10 +245,11 @@ const LIST_LABELS = { ...SEASONS, ...MODULES };
 
 const DEFAULT_LISTS = {
     inverno: {
-        "Abbigliamento": ["Calze", "Mutande", "Pigiama", "Calzamaglia", "Maglione", "Magliette", "Pantaloni", "Tuta da sci", "Cappelli", "Passacollo", "Guanti", "Scarponcini"],
+        // Le cose da sci (tuta, scarponcini, zaino della montagna) sono nel modulo Montagna/Neve
+        "Abbigliamento": ["Calze", "Mutande", "Pigiama", "Calzamaglia", "Maglione", "Magliette", "Pantaloni", "Cappelli", "Passacollo", "Guanti"],
         "Bambini": ["Pannolini Balkan", "Salviette", "Body lunghi e corti", "Giochi", "Sacchi passeggino", "Medicine bambini", "Bavaglino", "Aerosol"],
         "Igiene e Cura": ["Shampoo", "Bagnoschiuma", "Pettine spazzola", "Crema viso", "Crema corpo", "Trucchi", "Struccante", "Spazzolino", "Dentifricio", "Collutorio", "Filo interdentale", "Salvaslip", "Assorbente", "Fazzoletti", "Lavanaso", "Medicine", "Termometro"],
-        "Accessori e Tech": ["Caricabatterie", "Caricabatterie orologio", "Selfie stick", "Telepass", "Firestick", "Zaino Edo", "Zaino della montagna", "Marsupio", "Coperta"],
+        "Accessori e Tech": ["Caricabatterie", "Caricabatterie orologio", "Selfie stick", "Telepass", "Firestick", "Zaino Edo", "Marsupio", "Coperta"],
         "Cane": ["Cibo Arya", "Guinzaglio", "Ciotole"],
         "Altro": ["Sali", "Bite", "Snack"]
     },
@@ -235,7 +296,6 @@ const scalableItems = ["Mutande", "Calze", "Pigiama", "Magliette", "Intimo",
     "Vestiti corti", "Vestiti lunghi", "Cibo", "Cibo Arya", "Fruttini", "Crackers"];
 const scalableSet = new Set(scalableItems.map(s => s.toLowerCase()));
 
-const NEW_CAT_VALUE = "__nuova__";
 const CURRENT_KEY = 'tp_current';
 const ARCHIVE_KEY = 'tp_arch';
 const LISTS_KEY = 'tp_lists';          // liste base modificate dall'utente
@@ -243,8 +303,12 @@ const HIDE_KEY = 'tp_hide';            // preferenza "nascondi già presi"
 const FAMILY_KEY = 'tp_family';        // codice famiglia di questo telefono
 const FAMILY_CACHE_KEY = 'tp_family_cache'; // copia dei viaggi di famiglia per l'avvio offline
 const FAMILY_BASE_KEY = 'tp_family_base';   // ultima versione sincronizzata del viaggio aperto
+const DEVICE_KEY = 'tp_device';        // { id, name } di questo telefono
+const LISTS_VERSION = 5;               // versione delle liste base (per gli aggiornamenti automatici)
 
 let activeTrip = null;
+let currentTab = 'lista';
+let addOpenCat = null;   // categoria con il riquadro "aggiungi" aperto
 
 // ---------- Utilità ----------
 function escapeHtml(str) {
@@ -268,6 +332,17 @@ function randomId(len) {
     return [...a].map(n => chars[n % chars.length]).join('');
 }
 const ID_RE = /^[a-z0-9]{6,32}$/;
+
+function timeAgo(ms) {
+    if (!ms) return '';
+    const min = Math.round((Date.now() - ms) / 60000);
+    if (min < 1) return 'adesso';
+    if (min < 60) return `${min} min fa`;
+    const h = Math.round(min / 60);
+    if (h < 24) return h === 1 ? "un'ora fa" : `${h} ore fa`;
+    const d = new Date(ms);
+    return `il ${d.getDate()}/${d.getMonth() + 1}`;
+}
 
 let toastTimer = null;
 function showToast(msg, actionLabel, actionFn, ms) {
@@ -299,6 +374,24 @@ function decodeTrip(code) {
     return JSON.parse(new TextDecoder().decode(bytes));
 }
 
+function tripMeta(t) {
+    const parts = [SEASONS[t.season] || ''];
+    (t.modules || []).forEach(m => { if (MODULES[m]) parts.push(MODULES[m]); });
+    parts.push(`${t.days} ${t.days === 1 ? 'giorno' : 'giorni'}`);
+    return parts.filter(Boolean).join(' · ');
+}
+
+// ---------- Sezioni ----------
+function showTab(name) {
+    currentTab = name;
+    document.querySelectorAll('.tab').forEach(s => s.hidden = s.id !== 'tab-' + name);
+    document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+    if (name === 'viaggi') renderTrips();
+    if (name === 'nuova') updatePreview();
+    paintPresence();
+    window.scrollTo(0, 0);
+}
+
 // ---------- Liste base (modificabili) ----------
 function getList(key) {
     const custom = readJson(LISTS_KEY, {});
@@ -313,6 +406,23 @@ function setList(key, list) {
 }
 
 function isListCustom(key) { return !!readJson(LISTS_KEY, {})[key]; }
+
+// Aggiornamento delle liste base già personalizzate: le cose da sci passano da Inverno a Montagna/Neve
+function migrateLists() {
+    const custom = readJson(LISTS_KEY, {});
+    if ((custom._v || 0) >= LISTS_VERSION) return false;
+    const inv = custom.inverno;
+    if (inv) {
+        const ski = ['Tuta da sci', 'Scarponcini', 'Zaino della montagna'];
+        for (const cat in inv) {
+            inv[cat] = inv[cat].filter(n => !ski.some(s => sameName(s, n)));
+            if (!inv[cat].length) delete inv[cat];
+        }
+    }
+    custom._v = LISTS_VERSION;
+    writeJson(LISTS_KEY, custom);
+    return true;
+}
 
 // Controlla e ripulisce un viaggio arrivato da link o archivio
 function sanitizeTrip(t) {
@@ -352,22 +462,40 @@ function sanitizeTrip(t) {
 
 // Riordina le categorie visibili seguendo l'ordine di allCats
 function sortCategories() {
+    Object.keys(activeTrip.categories).forEach(c => { if (!activeTrip.allCats.includes(c)) activeTrip.allCats.push(c); });
     const sorted = {};
     activeTrip.allCats.forEach(c => { if (activeTrip.categories[c]) sorted[c] = activeTrip.categories[c]; });
     activeTrip.categories = sorted;
 }
 
-// ---------- Moduli (Mare, Montagna...) ----------
-function renderModuleChips() {
-    const box = document.getElementById('module-chips');
+// ---------- Nuova lista ----------
+function renderChips(boxId, options, type) {
+    const box = document.getElementById(boxId);
     box.innerHTML = '';
-    for (const key in MODULES) {
+    for (const key in options) {
         const chip = document.createElement('label');
         chip.className = 'chip';
-        chip.innerHTML = `<input type="checkbox" value="${key}">${MODULES[key]}`;
-        chip.querySelector('input').addEventListener('change', e => chip.classList.toggle('on', e.target.checked));
+        chip.innerHTML = `<input type="${type}" name="${boxId}" value="${key}">${options[key]}`;
+        chip.querySelector('input').addEventListener('change', () => {
+            box.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.querySelector('input').checked));
+            updatePreview();
+        });
         box.appendChild(chip);
     }
+}
+
+function seasonOfToday() {
+    const m = new Date().getMonth() + 1;
+    return m === 12 || m <= 2 ? 'inverno' : m <= 5 ? 'primavera' : m <= 8 ? 'estate' : 'autunno';
+}
+
+function getSeason() {
+    const c = document.querySelector('#season-chips input:checked');
+    return c ? c.value : 'inverno';
+}
+
+function setSeason(s) {
+    document.querySelectorAll('#season-chips input').forEach(i => { i.checked = i.value === s; i.parentElement.classList.toggle('on', i.checked); });
 }
 
 function getSelectedModules() {
@@ -381,38 +509,70 @@ function setSelectedModules(mods) {
     });
 }
 
-// ---------- Viaggio attivo ----------
-function createNewTrip() {
-    // Un viaggio di famiglia resta salvato nella famiglia; uno solo locale si perderebbe
-    if (activeTrip && !activeTrip.id && hasProgress() && !confirm("Hai già una lista con oggetti spuntati (non salvata). Crearne una nuova al suo posto?")) return;
-    const season = document.getElementById('season').value;
-    const modules = getSelectedModules();
-    const days = Math.max(1, parseInt(document.getElementById('days-count').value) || 1);
-    const meta = document.getElementById('meta-name').value.trim() || "Mio Viaggio";
-
-    const categories = {}, allCats = [], seen = new Set();
-    // Unisce stagione + moduli scelti, senza doppioni (stesso nome = stesso oggetto)
+// Stagione + moduli scelti, senza doppioni (stesso nome = stesso oggetto)
+function buildLists(season, modules) {
+    const categories = {}, allCats = [], seen = new Set(), bySource = [];
     [season, ...modules].forEach(key => {
         const list = getList(key);
+        let added = 0;
         for (const cat in list) {
             if (!allCats.includes(cat)) allCats.push(cat);
             list[cat].forEach(name => {
                 const k = name.trim().toLowerCase();
                 if (seen.has(k)) return;
                 seen.add(k);
+                added++;
                 (categories[cat] = categories[cat] || []).push({ name: name, checked: false });
             });
         }
+        bySource.push({ key, added });
     });
-
-    const trip = { name: meta, season: season, modules: modules, days: days, categories: categories, collapsed: {}, allCats: allCats };
-    if (Fam.code) trip.id = randomId(20); // con la famiglia collegata il viaggio è subito condiviso
-    setActiveTrip(trip, null);
-    if (Fam.code) showToast('☁️ Lista condivisa con la famiglia');
+    return { categories, allCats, bySource, total: seen.size };
 }
 
+function updatePreview() {
+    const built = buildLists(getSeason(), getSelectedModules());
+    const name = document.getElementById('new-name').value.trim() || 'Nuovo viaggio';
+    const days = Math.max(1, parseInt(document.getElementById('new-days').value) || 1);
+    document.getElementById('new-preview').innerHTML = `
+        <b>«${escapeHtml(name)}» · ${built.total} oggetti · ${days} ${days === 1 ? 'giorno' : 'giorni'}</b>
+        <div class="src">${built.bySource.map((s, i) => `${LIST_LABELS[s.key]}: ${i ? '+' : ''}${s.added}`).join(' &nbsp;·&nbsp; ')}</div>
+        <div class="cats">${Object.keys(built.categories).map(c => `<span>${escapeHtml(c)} ${built.categories[c].length}</span>`).join('')}</div>`;
+    document.getElementById('new-hint').textContent = activeTrip
+        ? `La lista «${activeTrip.name}» non si cancella: resta in "Viaggi"${activeTrip.id || Fam.code ? '' : ' se la salvi'}.`
+        : '';
+}
+
+function createNewTrip() {
+    // Un viaggio di famiglia resta salvato nella famiglia; uno solo locale non salvato si perderebbe
+    if (activeTrip && !activeTrip.id && !isSavedLocally() && hasProgress() &&
+        !confirm(`La lista «${activeTrip.name}» ha oggetti spuntati e non è salvata. Crearne una nuova al suo posto?`)) return;
+    const season = getSeason();
+    const modules = getSelectedModules();
+    const days = Math.max(1, parseInt(document.getElementById('new-days').value) || 1);
+    const name = document.getElementById('new-name').value.trim() || 'Nuovo viaggio';
+    const built = buildLists(season, modules);
+
+    const trip = { name, season, modules, days, categories: built.categories, collapsed: {}, allCats: built.allCats };
+    if (Fam.code) trip.id = randomId(20); // con la famiglia collegata il viaggio è subito condiviso
+    setActiveTrip(trip, null);
+    // Il modulo riparte pulito per la prossima lista
+    document.getElementById('new-name').value = '';
+    setSelectedModules([]);
+    setSeason(seasonOfToday());
+    showTab('lista');
+    showToast(`✅ Creata «${name}»: ${built.total} oggetti` + (Fam.code ? ', condivisa con la famiglia' : ''), null, null, 4000);
+}
+
+// ---------- Viaggio attivo ----------
 function hasProgress() {
     return Object.values(activeTrip.categories).some(items => items.some(i => i.checked));
+}
+
+function isSavedLocally() {
+    if (!activeTrip) return false;
+    const saved = readJson(ARCHIVE_KEY, {})[activeTrip.name];
+    return !!saved && JSON.stringify(saved.categories) === JSON.stringify(activeTrip.categories);
 }
 
 // base = ultima versione sincronizzata con la famiglia (null per un viaggio nuovo o solo locale)
@@ -421,15 +581,12 @@ function setActiveTrip(trip, base) {
     if (!activeTrip.allCats) activeTrip.allCats = Object.keys(activeTrip.categories);
     sortCategories();
     lastDeleted = null; // "Annulla" vale solo per il viaggio in cui hai eliminato
+    addOpenCat = null;
     hideToast();
     Fam.setBase(trip.id ? base : null);
-    document.getElementById('meta-name').value = activeTrip.name;
-    document.getElementById('days-count').value = activeTrip.days;
-    document.getElementById('season').value = activeTrip.season;
-    setSelectedModules(activeTrip.modules || []);
-    showApp();
     render();
-    updateArchiveList(); // aggiorna "(aperta)" nell'elenco
+    Fam.pushPresence();
+    if (currentTab === 'viaggi') renderTrips();
 }
 
 function qtyOf(item) {
@@ -447,16 +604,27 @@ function toggleHideChecked() {
 
 // fromRemote = la modifica arriva dall'altro telefono: niente da rimandare
 function render(fromRemote) {
-    if (!activeTrip) return;
+    document.getElementById('lista-empty').hidden = !!activeTrip;
+    document.getElementById('lista-main').hidden = !activeTrip;
+    if (!activeTrip) { paintFamilyBits(); return; }
     const hide = isHidingChecked();
     document.getElementById('hide-toggle').textContent = hide ? '👁️ Mostra tutto' : '🙈 Nascondi già presi';
 
     const container = document.getElementById('list-container');
+    // Se l'altro telefono aggiorna la lista mentre scrivi un oggetto nuovo, quello che stavi scrivendo resta
+    const oldBox = container.querySelector('.inline-add');
+    const draft = oldBox ? {
+        name: oldBox.querySelector('.ia-name').value, qty: oldBox.querySelector('.ia-qty').value,
+        pin: oldBox.querySelector('.ia-pin').checked, focus: document.activeElement && oldBox.contains(document.activeElement)
+    } : null;
+
     container.innerHTML = '';
     let total = 0, checked = 0;
-    for (const cat in activeTrip.categories) {
-        const items = activeTrip.categories[cat];
-        const isCol = activeTrip.collapsed[cat];
+    activeTrip.allCats.forEach(cat => {
+        const items = activeTrip.categories[cat] || [];
+        if (!items.length && cat !== addOpenCat) return; // categorie vuote nascoste (restano tra quelle disponibili)
+        const isOpenAdd = cat === addOpenCat;
+        const isCol = activeTrip.collapsed[cat] && !isOpenAdd;
         const catDone = items.filter(i => i.checked).length;
         const catPerc = items.length === 0 ? 0 : Math.round((catDone / items.length) * 100);
         total += items.length; checked += catDone;
@@ -475,6 +643,16 @@ function render(fromRemote) {
                 </div>`;
         }).join('');
 
+        const addBox = isOpenAdd ? `
+            <div class="inline-add">
+                <div class="row">
+                    <input class="ia-name" type="text" placeholder="Aggiungi a ${escapeHtml(cat)}…" autocomplete="off" enterkeyhint="done">
+                    <input class="ia-qty" type="number" placeholder="Qtà" min="1" inputmode="numeric">
+                    <button class="btn btn-main ia-ok" data-action="add-confirm">Aggiungi</button>
+                </div>
+                <label class="pin-row"><input type="checkbox" class="ia-pin"> 📌 Ricorda anche per i prossimi viaggi</label>
+            </div>` : '';
+
         const catDiv = document.createElement('div');
         catDiv.className = 'cat-card';
         catDiv.dataset.cat = cat;
@@ -482,20 +660,34 @@ function render(fromRemote) {
             <div class="cat-header" data-action="collapse">
                 <div class="cat-title"><span>${isCol ? '▶' : '▼'}</span> ${escapeHtml(cat)}</div>
                 <div class="cat-perc">${catPerc}%</div>
+                <button class="cat-add ${isOpenAdd ? 'open' : ''}" data-action="add" aria-label="Aggiungi a ${escapeHtml(cat)}">${isOpenAdd ? '×' : '＋'}</button>
             </div>
             <div class="cat-content ${isCol ? 'hidden' : ''}">
-                ${rows || '<div class="cat-done">✅ Tutto preso</div>'}
+                ${addBox}
+                ${rows || (items.length ? '<div class="cat-done">✅ Tutto preso</div>' : '')}
             </div>`;
         container.appendChild(catDiv);
+    });
+
+    const box = container.querySelector('.inline-add');
+    if (box && draft) {
+        box.querySelector('.ia-name').value = draft.name;
+        box.querySelector('.ia-qty').value = draft.qty;
+        box.querySelector('.ia-pin').checked = draft.pin;
+        if (draft.focus) box.querySelector('.ia-name').focus({ preventScroll: true });
     }
+
     const totalPerc = total === 0 ? 0 : Math.round((checked / total) * 100);
-    document.getElementById('total-text').innerText = `${activeTrip.name} - ${totalPerc}%`;
-    document.getElementById('days-btn').textContent = `📅 ${activeTrip.days} ${activeTrip.days === 1 ? 'giorno' : 'giorni'}`;
+    document.getElementById('trip-name').textContent = activeTrip.name;
+    document.getElementById('trip-meta').textContent = tripMeta(activeTrip);
+    document.getElementById('total-text').textContent = `${checked} di ${total} presi · ${totalPerc}%`;
     document.getElementById('total-bar').style.width = totalPerc + '%';
-    updateCategorySelect();
+    document.getElementById('days-btn').textContent = `📅 ${activeTrip.days} ${activeTrip.days === 1 ? 'giorno' : 'giorni'}`;
     writeJson(CURRENT_KEY, activeTrip); // salvataggio automatico
     if (!fromRemote) Fam.pushTrip();
     paintFamilyBits();
+    paintPresence();
+    if (currentTab === 'viaggi') renderTrips();
 }
 
 // ---------- Azioni sulla lista (un solo gestore per tutti i click) ----------
@@ -508,7 +700,14 @@ document.getElementById('list-container').addEventListener('click', e => {
     const idx = parseInt(el.dataset.idx);
     const action = el.dataset.action;
     if (action === 'collapse') {
+        if (addOpenCat === cat) addOpenCat = null;
         activeTrip.collapsed[cat] = !activeTrip.collapsed[cat];
+    } else if (action === 'add') {
+        openInlineAdd(addOpenCat === cat ? null : cat);
+        return;
+    } else if (action === 'add-confirm') {
+        addInline(cat);
+        return;
     } else if (action === 'toggle') {
         // Il click sulla casella la cambia già da solo: leggo il suo stato; sul nome lo inverto io
         const item = activeTrip.categories[cat][idx];
@@ -519,12 +718,63 @@ document.getElementById('list-container').addEventListener('click', e => {
     } else if (action === 'delete') {
         const [item] = activeTrip.categories[cat].splice(idx, 1);
         lastDeleted = { cat, idx, item };
-        // Se la categoria è rimasta vuota, la tolgo dalla lista (resta disponibile nel menu "Aggiungi altro")
+        // Se la categoria è rimasta vuota, la tolgo dalla lista (resta tra quelle disponibili)
         if (activeTrip.categories[cat].length === 0) delete activeTrip.categories[cat];
         showToast(`Eliminato "${item.name}"`, 'ANNULLA', undoDelete, 5000);
     }
     render();
 });
+
+document.getElementById('list-container').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches('.ia-name, .ia-qty')) addInline(e.target.closest('.cat-card').dataset.cat);
+});
+
+function openInlineAdd(cat) {
+    addOpenCat = cat;
+    if (cat) activeTrip.collapsed[cat] = false;
+    render(true); // aprire il riquadro non cambia la lista: niente da inviare
+    if (!cat) return;
+    const card = [...document.querySelectorAll('.cat-card')].find(c => c.dataset.cat === cat);
+    const input = card && card.querySelector('.ia-name');
+    if (input) { input.focus(); card.scrollIntoView({ block: 'nearest' }); }
+}
+
+function addInline(cat) {
+    const card = [...document.querySelectorAll('.cat-card')].find(c => c.dataset.cat === cat);
+    if (!card) return;
+    const nameInput = card.querySelector('.ia-name');
+    const name = nameInput.value.trim();
+    if (!name) { nameInput.focus(); return; }
+    const q = parseInt(card.querySelector('.ia-qty').value);
+    const pin = card.querySelector('.ia-pin').checked;
+    if (!activeTrip.categories[cat]) {
+        activeTrip.categories[cat] = [];
+        sortCategories();
+    }
+    const item = { name, checked: false };
+    if (q > 0) item.qty = q;
+    activeTrip.categories[cat].push(item);
+    nameInput.value = '';
+    card.querySelector('.ia-qty').value = '';
+    card.querySelector('.ia-pin').checked = false;
+    let msg = `➕ "${name}" aggiunto in ${cat}`;
+    if (pin) msg = `📌 "${name}" aggiunto e salvato nella lista ${LIST_LABELS[pinToBaseList(name, cat)]}`;
+    render();
+    showToast(msg);
+    const input = [...document.querySelectorAll('.cat-card')].find(c => c.dataset.cat === cat)?.querySelector('.ia-name');
+    if (input) input.focus({ preventScroll: true }); // pronto per il prossimo oggetto
+}
+
+function addCategory() {
+    const hidden = activeTrip.allCats.filter(c => !(activeTrip.categories[c] || []).length);
+    const msg = 'Nome della categoria:' + (hidden.length ? `\n(vuote, puoi riusarle: ${hidden.join(', ')})` : '');
+    const name = (prompt(msg) || '').trim();
+    if (!name) return;
+    const cat = activeTrip.allCats.find(c => sameName(c, name)) || name;
+    if (!activeTrip.allCats.includes(cat)) activeTrip.allCats.push(cat);
+    render(); // salva (e condivide) la nuova categoria
+    openInlineAdd(cat);
+}
 
 function undoDelete() {
     if (!lastDeleted || !activeTrip) return;
@@ -549,15 +799,12 @@ function editQty(cat, idx) {
     render();
 }
 
-// Nome e giorni della lista aperta si cambiano dai pulsanti sotto la barra
-// (i campi in alto servono solo a creare una lista nuova, senza toccare quella aperta)
 function renameTrip() {
     if (!activeTrip) return;
     const name = prompt('Nome del viaggio:', activeTrip.name);
     if (name === null || !name.trim()) return;
     activeTrip.name = name.trim();
     render();
-    updateArchiveList();
 }
 
 function changeDays() {
@@ -570,11 +817,193 @@ function changeDays() {
     render();
 }
 
-document.getElementById('new-item-name').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+['new-name', 'new-days'].forEach(id => document.getElementById(id).addEventListener('input', updatePreview));
 document.getElementById('base-new-name').addEventListener('keydown', e => { if (e.key === 'Enter') addBaseItem(); });
 
-// ---------- Aggiungi altro ----------
-// Il menu mostra tutte le categorie del viaggio (anche quelle svuotate) + "Nuova categoria"
+// Salva l'oggetto nella lista base giusta: il modulo che ha quella categoria, altrimenti la stagione
+function pinToBaseList(name, cat) {
+    const key = (activeTrip.modules || []).find(m => getList(m)[cat]) || activeTrip.season;
+    const list = JSON.parse(JSON.stringify(getList(key)));
+    list[cat] = list[cat] || [];
+    if (!list[cat].some(n => sameName(n, name))) list[cat].push(name);
+    setList(key, list);
+    renderBaseList();
+    return key;
+}
+
+// ---------- Viaggi (sul telefono, oppure quelli della famiglia) ----------
+function saveCurrentTripToArchive() {
+    if (!activeTrip) return;
+    // Con la famiglia collegata "Condividi" mette nei viaggi di famiglia una lista rimasta solo sul telefono
+    if (Fam.code) {
+        if (activeTrip.id) return;
+        activeTrip.id = randomId(20);
+        Fam.setBase(null);
+        render();
+        showToast('☁️ Lista condivisa con la famiglia');
+        return;
+    }
+    const archive = readJson(ARCHIVE_KEY, {});
+    const saveName = (prompt("Salva con nome:", activeTrip.name) || '').trim();
+    if (!saveName) return;
+    if (archive[saveName] && saveName !== activeTrip.name && !confirm(`Esiste già "${saveName}". Sovrascriverlo?`)) return;
+    activeTrip.name = saveName;
+    const copy = JSON.parse(JSON.stringify(activeTrip));
+    delete copy.id;
+    archive[saveName] = copy;
+    writeJson(ARCHIVE_KEY, archive);
+    render();
+    showToast('💾 Viaggio salvato sul telefono');
+}
+
+// Restituisce { trip, base } di un viaggio: id di famiglia o nome nell'archivio del telefono
+function getStoredTrip(key) {
+    try {
+        if (Fam.code) {
+            const doc = Fam.trips[key];
+            return doc ? { trip: docToTrip(key, doc, {}), base: doc } : null;
+        }
+        const archive = readJson(ARCHIVE_KEY, {});
+        if (!archive[key]) return null;
+        const trip = sanitizeTrip(JSON.parse(JSON.stringify(archive[key])));
+        delete trip.id;
+        trip.name = key;
+        return { trip, base: null };
+    } catch (e) {
+        alert("Questo viaggio salvato è danneggiato.");
+        return null;
+    }
+}
+
+function openStoredTrip(key) {
+    if (Fam.code) return openFamilyTrip(key);
+    const found = getStoredTrip(key);
+    if (!found) return;
+    if (activeTrip && !isSavedLocally() && hasProgress() && activeTrip.name !== key &&
+        !confirm(`La lista aperta «${activeTrip.name}» non è salvata. Aprire «${key}» al suo posto?`)) return;
+    setActiveTrip(found.trip, null);
+    showTab('lista');
+}
+
+function duplicateStoredTrip(key) {
+    const found = getStoredTrip(key);
+    if (!found) return;
+    const trip = found.trip;
+    const newName = prompt("Nome del nuovo viaggio:", trip.name + " (nuovo)");
+    if (newName === null) return;
+    if (activeTrip && !activeTrip.id && !isSavedLocally() && hasProgress() && !confirm("La lista aperta ora non è salvata e verrà sostituita. Continuare?")) return;
+    trip.name = newName.trim() || trip.name;
+    delete trip.id;
+    if (Fam.code) trip.id = randomId(20);
+    for (const cat in trip.categories) trip.categories[cat].forEach(i => { i.checked = false; delete i.id; });
+    setActiveTrip(trip, null);
+    showTab('lista');
+    showToast(`✅ Creata «${trip.name}», tutte le spunte azzerate`);
+}
+
+function deleteStoredTrip(key) {
+    if (Fam.code) {
+        const doc = Fam.trips[key];
+        if (!doc || !confirm(`Eliminare «${doc.name}» per tutta la famiglia? Sparirà anche dagli altri telefoni.`)) return;
+        Fam.deleteTrip(key);
+        if (activeTrip && activeTrip.id === key) {
+            // La lista aperta resta su questo telefono, ma non è più condivisa
+            delete activeTrip.id;
+            Fam.setBase(null);
+            render();
+        }
+        renderTrips();
+        return;
+    }
+    if (!confirm(`Eliminare «${key}» dal telefono?`)) return;
+    const archive = readJson(ARCHIVE_KEY, {});
+    delete archive[key];
+    writeJson(ARCHIVE_KEY, archive);
+    renderTrips();
+}
+
+// Elenco dei viaggi come schede: nome, avanzamento, chi lo sta usando
+function renderTrips() {
+    const view = document.getElementById('trips-view');
+    const cards = [];
+    if (Fam.code) {
+        document.getElementById('trips-title').textContent = '☁️ Viaggi della famiglia';
+        document.getElementById('trips-hint').textContent = 'Si salvano da soli e si vedono su tutti i telefoni collegati. Tocca un viaggio per aprirlo.';
+        if (activeTrip && !activeTrip.id) {
+            cards.push(`<div class="banner"><span>La lista aperta «${escapeHtml(activeTrip.name)}» è solo su questo telefono.</span>
+                <button class="btn btn-main" onclick="saveCurrentTripToArchive(); renderTrips();">☁️ Condividi</button></div>`);
+        }
+        Object.entries(Fam.trips).sort((a, b) => (b[1].u || 0) - (a[1].u || 0)).forEach(([id, d]) => {
+            const items = Object.values(d.items || {});
+            const done = items.filter(i => i && i.k).length;
+            const isOpen = activeTrip && activeTrip.id === id;
+            const here = Fam.othersOn(id);
+            const badges = [
+                isOpen ? '<span class="badge here">📱 Aperta su questo telefono</span>' : '',
+                ...here.map(p => `<span class="badge other">${p.editing ? '✏️' : '👀'} ${escapeHtml(p.name)} ${p.editing ? 'la sta modificando' : 'la sta guardando'}</span>`),
+                d.u ? `<span class="badge">Modificata ${d.by ? 'da ' + escapeHtml(d.by) + ' ' : ''}${timeAgo(d.u)}</span>` : ''
+            ].join('');
+            cards.push(tripCard(id, String(d.name || 'Senza nome'), tripMeta({ season: d.season, modules: d.modules, days: d.days }), done, items.length, isOpen, badges));
+        });
+    } else {
+        document.getElementById('trips-title').textContent = '📚 Viaggi salvati sul telefono';
+        document.getElementById('trips-hint').textContent = 'Per vedere le stesse liste sui due telefoni collega la famiglia in Impostazioni.';
+        if (activeTrip && !isSavedLocally()) {
+            cards.push(`<div class="banner"><span>La lista aperta «${escapeHtml(activeTrip.name)}» non è salvata.</span>
+                <button class="btn btn-dark" onclick="saveCurrentTripToArchive(); renderTrips();">💾 Salva</button></div>`);
+        }
+        const archive = readJson(ARCHIVE_KEY, {});
+        Object.keys(archive).forEach(name => {
+            const t = archive[name];
+            const items = Object.values(t.categories || {}).flat();
+            const isOpen = activeTrip && activeTrip.name === name;
+            cards.push(tripCard(name, name, tripMeta({ season: t.season, modules: t.modules, days: t.days || 1 }), items.filter(i => i.checked).length, items.length, isOpen,
+                isOpen ? '<span class="badge here">📱 Aperta adesso</span>' : ''));
+        });
+    }
+    if (!cards.some(c => c.includes('trip-card'))) {
+        cards.push(`<div class="card empty"><div class="big">📚</div><p>Ancora nessun viaggio${Fam.code ? ' di famiglia' : ' salvato'}.</p>
+            <button class="btn btn-main" onclick="showTab('nuova')">➕ Nuova lista</button></div>`);
+    }
+    view.innerHTML = cards.join('');
+}
+
+function tripCard(key, name, meta, done, total, isOpen, badges) {
+    const perc = total ? Math.round(done / total * 100) : 0;
+    const k = escapeHtml(key);
+    return `
+        <div class="trip-card ${isOpen ? 'open' : ''}">
+            <div class="t-top" data-open="${k}"><span class="t-name">${escapeHtml(name)}</span><span class="t-perc">${perc}%</span></div>
+            <div class="t-meta" data-open="${k}">${escapeHtml(meta)} · ${done} di ${total} presi</div>
+            <div class="bar-outer"><div class="bar-inner" style="width:${perc}%"></div></div>
+            ${badges ? `<div class="badges">${badges}</div>` : ''}
+            <div class="t-actions">
+                ${isOpen ? '<button class="btn btn-light" data-open="' + k + '">Vai alla lista</button>' : '<button class="btn btn-main" data-open="' + k + '">Apri</button>'}
+                <button class="btn btn-light" data-dup="${k}">Duplica</button>
+                <button class="btn btn-danger" data-del="${k}">Elimina</button>
+            </div>
+        </div>`;
+}
+
+document.getElementById('trips-view').addEventListener('click', e => {
+    const el = e.target.closest('[data-open],[data-dup],[data-del]');
+    if (!el) return;
+    if (el.dataset.open !== undefined) {
+        if (activeTrip && (activeTrip.id === el.dataset.open || (!Fam.code && activeTrip.name === el.dataset.open))) showTab('lista');
+        else openStoredTrip(el.dataset.open);
+    } else if (el.dataset.dup !== undefined) duplicateStoredTrip(el.dataset.dup);
+    else if (el.dataset.del !== undefined) deleteStoredTrip(el.dataset.del);
+});
+
+// ---------- Editor liste base ----------
+function fillBaseListSelect() {
+    const select = document.getElementById('base-list-select');
+    select.innerHTML = `
+        <optgroup label="Stagioni">${Object.keys(SEASONS).map(k => `<option value="${k}">${SEASONS[k]}</option>`).join('')}</optgroup>
+        <optgroup label="Che viaggio è">${Object.keys(MODULES).map(k => `<option value="${k}">${MODULES[k]}</option>`).join('')}</optgroup>`;
+}
+
+const NEW_CAT_VALUE = "__nuova__";
 function fillCategorySelect(select, cats) {
     const previous = select.value;
     select.innerHTML = '';
@@ -590,10 +1019,6 @@ function fillCategorySelect(select, cats) {
     else if (cats.length) select.value = cats[0];
 }
 
-function updateCategorySelect() {
-    fillCategorySelect(document.getElementById('new-item-cat'), activeTrip.allCats);
-}
-
 // Chiede il nome di una nuova categoria; se esiste già (anche con maiuscole diverse) usa quella
 function askCategoryName(existingCats) {
     const name = (prompt("Nome della nuova categoria:") || '').trim();
@@ -601,196 +1026,11 @@ function askCategoryName(existingCats) {
     return existingCats.find(c => sameName(c, name)) || name;
 }
 
-function askNewCategory() {
-    const cat = askCategoryName(activeTrip.allCats);
-    if (cat && !activeTrip.allCats.includes(cat)) activeTrip.allCats.push(cat);
-    return cat;
-}
-
-function onCategoryChange() {
-    const select = document.getElementById('new-item-cat');
-    if (select.value !== NEW_CAT_VALUE) return;
-    const cat = askNewCategory();
-    if (cat) {
-        render(); // salva (e condivide) la nuova categoria
-        select.value = cat;
-    } else {
-        updateCategorySelect();
-    }
-}
-
-function addItem() {
-    const input = document.getElementById('new-item-name');
-    const qtyInput = document.getElementById('new-item-qty');
-    const pin = document.getElementById('pin-item');
-    const name = input.value.trim();
-    if (!name) return;
-    let cat = document.getElementById('new-item-cat').value;
-    // Se è selezionato "Nuova categoria" (es. quando è l'unica voce del menu) chiedo il nome adesso
-    if (!cat || cat === NEW_CAT_VALUE) {
-        cat = askNewCategory();
-        if (!cat) return;
-    }
-    if (!activeTrip.allCats.includes(cat)) activeTrip.allCats.push(cat);
-    if (!activeTrip.categories[cat]) {
-        activeTrip.categories[cat] = [];
-        sortCategories(); // la categoria ricompare al suo posto
-    }
-    const item = { name: name, checked: false };
-    const q = parseInt(qtyInput.value);
-    if (q > 0) item.qty = q;
-    activeTrip.categories[cat].push(item);
-    activeTrip.collapsed[cat] = false; // mostra subito l'oggetto aggiunto
-
-    if (pin.checked) {
-        const key = pinToBaseList(name, cat);
-        showToast(`📌 "${name}" salvato anche nella lista ${LIST_LABELS[key]}`);
-        pin.checked = false;
-    }
-    input.value = '';
-    qtyInput.value = '';
-    render();
-    document.getElementById('new-item-cat').value = cat;
-}
-
-// Salva l'oggetto nella lista base giusta: il modulo che ha quella categoria, altrimenti la stagione
-function pinToBaseList(name, cat) {
-    const key = (activeTrip.modules || []).find(m => getList(m)[cat]) || activeTrip.season;
-    const list = JSON.parse(JSON.stringify(getList(key)));
-    list[cat] = list[cat] || [];
-    if (!list[cat].some(n => sameName(n, name))) list[cat].push(name);
-    setList(key, list);
-    renderBaseList();
-    return key;
-}
-
-// ---------- Archivio (sul telefono, oppure i viaggi della famiglia) ----------
-function saveCurrentTripToArchive() {
-    if (!activeTrip) return;
-    // Con la famiglia collegata "Salva" mette nei viaggi di famiglia una lista rimasta solo sul telefono
-    if (Fam.code) {
-        if (activeTrip.id) return;
-        activeTrip.id = randomId(20);
-        Fam.setBase(null);
-        render();
-        showToast('☁️ Lista condivisa con la famiglia');
-        return;
-    }
-    const archive = readJson(ARCHIVE_KEY, {});
-    const saveName = (prompt("Salva con nome:", activeTrip.name) || '').trim();
-    if (!saveName) return;
-    if (archive[saveName] && !confirm(`Esiste già "${saveName}". Sovrascriverlo?`)) return;
-    const copy = JSON.parse(JSON.stringify(activeTrip));
-    delete copy.id;
-    archive[saveName] = copy;
-    writeJson(ARCHIVE_KEY, archive);
-    updateArchiveList();
-    showToast('💾 Viaggio salvato');
-}
-
-// Restituisce { trip, base } del viaggio scelto nel menu archivio
-function getArchivedTrip() {
-    const value = document.getElementById('archive-select').value;
-    if (!value) return null;
-    try {
-        if (Fam.code) {
-            const doc = Fam.trips[value];
-            if (!doc) return null;
-            return { trip: docToTrip(value, doc, {}), base: doc };
-        }
-        const archive = readJson(ARCHIVE_KEY, {});
-        if (!archive[value]) return null;
-        return { trip: sanitizeTrip(JSON.parse(JSON.stringify(archive[value]))), base: null };
-    } catch (e) {
-        alert("Questo viaggio salvato è danneggiato.");
-        return null;
-    }
-}
-
-function loadTripFromArchive() {
-    const found = getArchivedTrip();
-    if (!found) return;
-    if (!Fam.code) delete found.trip.id;
-    setActiveTrip(found.trip, found.base);
-}
-
-function duplicateFromArchive() {
-    const found = getArchivedTrip();
-    if (!found) return;
-    const trip = found.trip;
-    const newName = prompt("Nome del nuovo viaggio:", trip.name + " (nuovo)");
-    if (newName === null) return;
-    if (activeTrip && !activeTrip.id && hasProgress() && !confirm("La lista aperta ora verrà sostituita. Continuare?")) return;
-    trip.name = newName.trim() || trip.name;
-    delete trip.id;
-    if (Fam.code) trip.id = randomId(20);
-    for (const cat in trip.categories) trip.categories[cat].forEach(i => { i.checked = false; delete i.id; });
-    setActiveTrip(trip, null);
-    showToast('Lista duplicata, tutte le spunte azzerate');
-}
-
-function deleteFromArchive() {
-    const value = document.getElementById('archive-select').value;
-    if (!value) return;
-    if (Fam.code) {
-        const doc = Fam.trips[value];
-        if (!doc || !confirm(`Eliminare "${doc.name}" per tutta la famiglia? Sparirà anche dagli altri telefoni.`)) return;
-        Fam.deleteTrip(value);
-        if (activeTrip && activeTrip.id === value) {
-            // La lista aperta resta su questo telefono, ma non è più condivisa
-            delete activeTrip.id;
-            Fam.setBase(null);
-            render();
-        }
-        return;
-    }
-    if (confirm("Eliminare permanentemente?")) {
-        const archive = readJson(ARCHIVE_KEY, {});
-        delete archive[value];
-        writeJson(ARCHIVE_KEY, archive);
-        updateArchiveList();
-    }
-}
-
-function updateArchiveList() {
-    const select = document.getElementById('archive-select');
-    const previous = select.value;
-    select.innerHTML = '<option value="">-- Seleziona --</option>';
-    if (Fam.code) {
-        document.getElementById('archive-label').textContent = '☁️ I viaggi della famiglia';
-        document.getElementById('archive-hint').textContent = 'Le liste di famiglia si salvano da sole e si vedono su tutti i telefoni collegati. "Duplica" crea un nuovo viaggio con la stessa lista, ma senza spunte.';
-        Object.entries(Fam.trips)
-            .sort((a, b) => (b[1].u || 0) - (a[1].u || 0))
-            .forEach(([id, d]) => {
-                const opt = document.createElement('option');
-                opt.value = id;
-                opt.textContent = String(d.name || 'Senza nome') + (activeTrip && activeTrip.id === id ? ' (aperta)' : '');
-                select.appendChild(opt);
-            });
-    } else {
-        document.getElementById('archive-label').textContent = 'I tuoi viaggi salvati';
-        document.getElementById('archive-hint').textContent = '"Duplica" crea un nuovo viaggio con la stessa lista, ma senza spunte.';
-        for (const name in readJson(ARCHIVE_KEY, {})) {
-            const opt = document.createElement('option');
-            opt.value = name; opt.textContent = name; select.appendChild(opt);
-        }
-    }
-    if ([...select.options].some(o => o.value === previous)) select.value = previous;
-}
-
-// ---------- Editor liste base ----------
-function fillBaseListSelect() {
-    const select = document.getElementById('base-list-select');
-    select.innerHTML = `
-        <optgroup label="Stagioni">${Object.keys(SEASONS).map(k => `<option value="${k}">${SEASONS[k]}</option>`).join('')}</optgroup>
-        <optgroup label="Aggiungi anche">${Object.keys(MODULES).map(k => `<option value="${k}">${MODULES[k]}</option>`).join('')}</optgroup>`;
-}
-
 function renderBaseList() {
     const key = document.getElementById('base-list-select').value;
     const list = getList(key);
     const view = document.getElementById('base-list-view');
-    view.innerHTML = (isListCustom(key) ? '<div class="hint">Questa lista è stata modificata <span class="badge">personalizzata</span></div>' : '') +
+    view.innerHTML = (isListCustom(key) ? '<div class="hint">Questa lista è stata modificata <span class="badge other">personalizzata</span></div>' : '') +
         Object.keys(list).map(cat => `
             <div class="base-cat">${escapeHtml(cat)}</div>
             ${list[cat].map((name, idx) => `
@@ -799,6 +1039,7 @@ function renderBaseList() {
         `).join('');
     fillCategorySelect(document.getElementById('base-new-cat'), Object.keys(list));
     document.getElementById('base-reset').style.display = isListCustom(key) ? '' : 'none';
+    if (currentTab === 'nuova') updatePreview();
 }
 
 document.getElementById('base-list-view').addEventListener('click', e => {
@@ -892,7 +1133,7 @@ function caricaDaLink() {
     }
     const current = readJson(CURRENT_KEY, null);
     const currentIsLocal = current && !current.id && current.categories && Object.keys(current.categories).length;
-    if (currentIsLocal && !confirm(`Aprire la lista ricevuta "${trip.name}"? Quella che hai aperto ora verrà sostituita (salvala prima nell'archivio se ti serve).`)) {
+    if (currentIsLocal && !confirm(`Aprire la lista ricevuta «${trip.name}»? Quella che hai aperto ora verrà sostituita (salvala prima se ti serve).`)) {
         return false;
     }
     delete trip.id;
@@ -901,17 +1142,13 @@ function caricaDaLink() {
     return true;
 }
 
-function showApp() {
-    document.getElementById('progress-area').style.display = 'block';
-    document.getElementById('add-item-area').style.display = 'block';
-}
-
 // =====================================================================
 // FAMIGLIA: liste condivise in tempo reale tra i telefoni (Firebase)
 // Stesso progetto Firebase e stesso codice famiglia di MenuCasa e del Ricettario.
 //   families/{codice}/viaggi/{id}       -> un viaggio: { name, season, modules, days, allCats,
-//                                           items: { idOggetto: { n: nome, c: categoria, k: preso, q: quantità, o: ordine } }, u }
+//                                           items: { idOggetto: { n: nome, c: categoria, k: preso, q: quantità, o: ordine } }, u, by }
 //   families/{codice}/travelpack/liste  -> le liste base personalizzate: { json, u }
+//   families/{codice}/presenza/{tel}    -> chi c'è: { name, tripId, tripName, seen, edit, active }
 // Ogni spunta aggiorna solo il suo campo, così due persone possono spuntare insieme
 // senza cancellarsi a vicenda le modifiche.
 // =====================================================================
@@ -925,6 +1162,25 @@ function newFamilyCode() {
 }
 const normCode = c => (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-');
 const validCode = c => /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c);
+
+// Questo telefono: un id fisso e il nome che vede l'altro telefono
+function device() {
+    let d = readJson(DEVICE_KEY, null);
+    if (!d || !ID_RE.test(d.id || '')) { d = { id: randomId(16), name: (d && d.name) || '' }; writeJson(DEVICE_KEY, d); }
+    return d;
+}
+function deviceName() { return device().name || 'Altro telefono'; }
+
+function askDeviceName(force) {
+    const d = device();
+    if (d.name && !force) return;
+    const name = prompt("Come ti chiami? Così l'altro telefono vede chi sta modificando una lista.", d.name || '');
+    if (name === null || !name.trim()) return;
+    d.name = name.trim().slice(0, 30);
+    writeJson(DEVICE_KEY, d);
+    Fam.pushPresence();
+    renderFamily();
+}
 
 // Viaggio (come lo usa l'app) -> documento Firestore
 function tripToDoc(trip) {
@@ -998,12 +1254,17 @@ function applyOps(doc, ops) {
     return out;
 }
 
+const SEEN_MS = 10 * 60 * 1000;   // "la sta guardando": app aperta negli ultimi 10 minuti
+const EDIT_MS = 10 * 60 * 1000;   // "la sta modificando": una modifica negli ultimi 10 minuti
+
 const Fam = {
-    code: '', on: false, state: 'off', gen: 0, starting: null, fs: null, db: null, col: null, listsRef: null, unsubs: [],
+    code: '', on: false, state: 'off', gen: 0, starting: null, fs: null, db: null, col: null, listsRef: null, presCol: null, unsubs: [],
     trips: {},          // id -> documento, i viaggi della famiglia
+    presence: {},       // idTelefono -> { name, tripId, tripName, seen, edit, active }
     base: null,         // { id, doc }: ultima versione del viaggio aperto che so essere uguale a quella online
     known: null,        // id dei viaggi già visti (per avvisare dei viaggi nuovi creati dall'altro telefono)
     serverSeen: false,  // è arrivata almeno una risposta vera dal server (non solo dalla cache)
+    lastEditPing: 0,
     get available() { return !!window.TP_FIREBASE; },
 
     load() {
@@ -1053,12 +1314,14 @@ const Fam = {
             catch (e) { db = fs.getFirestore(app); }
             if (gen !== this.gen || !this.code) return; // scollegato (o cambiata famiglia) mentre si collegava
             Object.assign(this, {
-                fs, db, on: true, serverSeen: false, known: null,
+                fs, db, on: true, serverSeen: false, known: null, presence: {},
                 col: fs.collection(db, 'families', this.code, 'viaggi'),
-                listsRef: fs.doc(db, 'families', this.code, 'travelpack', 'liste')
+                listsRef: fs.doc(db, 'families', this.code, 'travelpack', 'liste'),
+                presCol: fs.collection(db, 'families', this.code, 'presenza')
             });
             this.listen();
             this.pushTrip(); // eventuali modifiche fatte prima che il collegamento fosse pronto
+            this.pushPresence();
         } catch (e) {
             console.error(e);
             this.on = false;
@@ -1068,10 +1331,13 @@ const Fam = {
 
     stop() {
         this.gen++;
+        if (this.on) this.pushPresence({ active: false });
         this.unsubs.forEach(u => u());
         this.unsubs = [];
         this.on = false;
+        this.presence = {};
         this.setState('off');
+        paintPresence();
     },
 
     listen() {
@@ -1079,6 +1345,13 @@ const Fam = {
         const opt = { includeMetadataChanges: true };
         this.unsubs.push(fs.onSnapshot(this.col, opt, snap => this.onTrips(snap), err => { console.error(err); this.setState('error'); }));
         this.unsubs.push(fs.onSnapshot(this.listsRef, opt, snap => this.onLists(snap), err => console.error(err)));
+        this.unsubs.push(fs.onSnapshot(this.presCol, snap => {
+            const p = {};
+            snap.docs.forEach(d => { if (d.id !== device().id) p[d.id] = d.data(); });
+            this.presence = p;
+            paintPresence();
+            if (currentTab === 'viaggi') renderTrips();
+        }, err => console.error(err)));
     },
 
     onTrips(snap) {
@@ -1091,7 +1364,7 @@ const Fam = {
             const fresh = Object.keys(trips).filter(id => !this.known.has(id) && !(activeTrip && activeTrip.id === id));
             if (fresh.length) {
                 const id = fresh[0];
-                showToast(`🧳 Nuovo viaggio di famiglia: ${trips[id].name}`, 'APRI', () => openFamilyTrip(id), 8000);
+                showToast(`🧳 ${trips[id].by ? trips[id].by + ' ha creato' : 'Nuovo viaggio di famiglia:'} «${trips[id].name}»`, 'APRI', () => openFamilyTrip(id), 8000);
             }
         }
         if (fromServer || !this.known) this.known = new Set(Object.keys(trips));
@@ -1100,7 +1373,8 @@ const Fam = {
         this.trips = trips;
         this.saveLocal();
         this.applyActive(fromServer);
-        updateArchiveList();
+        if (currentTab === 'viaggi') renderTrips();
+        paintPresence();
         this.setState(fromServer ? 'ok' : 'offline');
     },
 
@@ -1116,7 +1390,7 @@ const Fam = {
                 delete activeTrip.id;
                 this.setBase(null);
                 render(true);
-                showToast(`"${activeTrip.name}" è stato eliminato dalla famiglia: resta solo su questo telefono`, null, null, 6000);
+                showToast(`«${activeTrip.name}» è stato eliminato dalla famiglia: resta solo su questo telefono`, null, null, 6000);
             }
             return;
         }
@@ -1140,15 +1414,40 @@ const Fam = {
         const baseDoc = this.base && this.base.id === id ? this.base.doc : null;
         if (!baseDoc) {
             if (this.trips[id]) { this.applyActive(true); return; } // c'è già online: prima mi allineo
-            this.fs.setDoc(ref, { ...doc, u: Date.now() }).catch(e => this.writeError(e));
+            this.fs.setDoc(ref, { ...doc, u: Date.now(), by: deviceName() }).catch(e => this.writeError(e));
         } else {
             const ops = diffDocs(baseDoc, doc);
             if (!ops.length) return;
-            const upd = { u: Date.now() };
+            const upd = { u: Date.now(), by: deviceName() };
             ops.forEach(op => { upd[op.p.join('.')] = op.del ? this.fs.deleteField() : op.v; });
             this.fs.updateDoc(ref, upd).catch(e => this.writeError(e));
         }
         this.setBase(doc);
+        // "sta modificando": al massimo un aggiornamento ogni 20 secondi
+        if (Date.now() - this.lastEditPing > 20000) { this.lastEditPing = Date.now(); this.pushPresence({ edit: Date.now() }); }
+    },
+
+    // Dico all'altro telefono quale lista ho aperta (e se la sto modificando)
+    pushPresence(extra) {
+        if (!this.on) return;
+        const d = device();
+        const data = {
+            name: deviceName(),
+            tripId: activeTrip && activeTrip.id ? activeTrip.id : null,
+            tripName: activeTrip && activeTrip.id ? activeTrip.name : null,
+            seen: Date.now(),
+            active: document.visibilityState !== 'hidden',
+            ...(extra || {})
+        };
+        this.fs.setDoc(this.fs.doc(this.presCol, d.id), data, { merge: true }).catch(e => console.error(e));
+    },
+
+    // Gli altri telefoni su un viaggio: [{ name, editing }]
+    othersOn(tripId) {
+        const now = Date.now();
+        return Object.values(this.presence)
+            .filter(p => p.tripId === tripId && ((p.active && now - (p.seen || 0) < SEEN_MS) || now - (p.edit || 0) < EDIT_MS))
+            .map(p => ({ name: String(p.name || 'Altro telefono'), editing: now - (p.edit || 0) < EDIT_MS }));
     },
 
     writeError(e) {
@@ -1162,19 +1461,21 @@ const Fam = {
         this.fs.deleteDoc(this.fs.doc(this.col, id)).catch(e => this.writeError(e));
         delete this.trips[id];
         this.saveLocal();
-        updateArchiveList();
     },
 
     // Liste base: le personalizzazioni sono uguali su tutti i telefoni della famiglia
     onLists(snap) {
         if (!snap.exists()) {
             // La famiglia non ha ancora liste personalizzate: carico quelle di questo telefono
-            if (!snap.metadata.fromCache && Object.keys(readJson(LISTS_KEY, {})).length) this.pushLists();
+            if (!snap.metadata.fromCache && Object.keys(readJson(LISTS_KEY, {})).some(k => k !== '_v')) this.pushLists();
             return;
         }
         const json = String(snap.data().json || '{}');
-        if (json === JSON.stringify(readJson(LISTS_KEY, {}))) return;
-        try { writeJson(LISTS_KEY, JSON.parse(json)); renderBaseList(); } catch (e) { console.error(e); }
+        if (json !== JSON.stringify(readJson(LISTS_KEY, {}))) {
+            try { writeJson(LISTS_KEY, JSON.parse(json)); } catch (e) { console.error(e); return; }
+        }
+        if (migrateLists() && !snap.metadata.fromCache) this.pushLists();
+        renderBaseList();
     },
 
     pushLists() {
@@ -1192,6 +1493,7 @@ const Fam = {
         const archive = readJson(ARCHIVE_KEY, {});
         const waiting = [];
         for (const name in archive) {
+            if (activeTrip && activeTrip.name === name) continue; // è la lista aperta, già caricata
             try {
                 const t = sanitizeTrip(archive[name]);
                 t.name = name;
@@ -1205,7 +1507,7 @@ const Fam = {
         if (!this.on || !this.pendingUploads || !this.pendingUploads.length) return;
         this.pendingUploads.forEach(t => {
             const doc = tripToDoc(t);
-            this.fs.setDoc(this.fs.doc(this.col, randomId(20)), { ...doc, u: Date.now() - 1000 }).catch(e => this.writeError(e));
+            this.fs.setDoc(this.fs.doc(this.col, randomId(20)), { ...doc, u: Date.now() - 1000, by: deviceName() }).catch(e => this.writeError(e));
         });
         this.pendingUploads = [];
     }
@@ -1214,8 +1516,34 @@ const Fam = {
 function openFamilyTrip(id) {
     const doc = Fam.trips[id];
     if (!doc) return;
-    if (activeTrip && !activeTrip.id && hasProgress() && !confirm("La lista aperta ora (solo su questo telefono) verrà sostituita. Continuare?")) return;
+    if (activeTrip && !activeTrip.id && hasProgress() && !confirm(`La lista aperta «${activeTrip.name}» è solo su questo telefono e verrà sostituita. Continuare?`)) return;
     setActiveTrip(docToTrip(id, doc, {}), doc);
+    showTab('lista');
+}
+
+// Chi c'è e dove: avviso in alto se l'altro telefono modifica un'altra lista, nota sulla lista aperta
+function paintPresence() {
+    const banner = document.getElementById('presence-banner');
+    const tripBox = document.getElementById('trip-presence');
+    if (!Fam.on) { banner.hidden = true; tripBox.hidden = true; return; }
+    const now = Date.now();
+    const myId = activeTrip && activeTrip.id;
+    const others = Object.values(Fam.presence);
+    // Su un'altra lista, e l'ha modificata da poco
+    const elsewhere = others.find(p => p.tripId && p.tripId !== myId && Fam.trips[p.tripId] && now - (p.edit || 0) < EDIT_MS);
+    if (elsewhere) {
+        const tripName = Fam.trips[elsewhere.tripId].name || elsewhere.tripName;
+        document.getElementById('presence-text').innerHTML = `✏️ <b>${escapeHtml(elsewhere.name || 'L\'altro telefono')}</b> sta modificando «${escapeHtml(tripName)}»`;
+        document.getElementById('presence-open').onclick = () => openFamilyTrip(elsewhere.tripId);
+        banner.hidden = false;
+    } else {
+        banner.hidden = true;
+    }
+    const here = myId ? Fam.othersOn(myId) : [];
+    tripBox.hidden = !here.length;
+    tripBox.innerHTML = here.map(p => p.editing
+        ? `✏️ <b>${escapeHtml(p.name)}</b> sta modificando questa lista con te`
+        : `👀 <b>${escapeHtml(p.name)}</b> ha aperto questa lista`).join('<br>');
 }
 
 // Codice famiglia già usato in MenuCasa o nel Ricettario (stesso sito, stessa memoria del telefono)
@@ -1232,23 +1560,26 @@ function otherAppCode() {
 const SYNC_TXT = {
     off: ['#999', 'Non collegato'],
     connecting: ['#e0a020', 'Collegamento…'],
-    ok: ['#3f9a4a', 'Sincronizzato con la famiglia'],
+    ok: ['#3f9a4a', 'Sincronizzata con la famiglia'],
     offline: ['#e0a020', 'Offline: le modifiche partiranno appena torna la rete'],
     error: ['#c9301f', 'Errore di collegamento']
 };
 
 function paintFamilyBits() {
     const pill = document.getElementById('sync-pill');
+    const kicker = document.getElementById('trip-kicker');
     if (Fam.code && activeTrip && activeTrip.id) {
         const [c, t] = SYNC_TXT[Fam.state] || SYNC_TXT.off;
         pill.style.setProperty('--dot', c);
-        pill.textContent = '☁️ Lista di famiglia · ' + t;
+        pill.textContent = '☁️ ' + t;
         pill.style.display = '';
+        kicker.textContent = 'Lista aperta · di famiglia';
     } else {
         pill.style.display = 'none';
+        kicker.textContent = Fam.code ? 'Lista aperta · solo su questo telefono' : 'Lista aperta';
     }
     const saveBtn = document.getElementById('save-btn');
-    if (!Fam.code) { saveBtn.style.display = ''; saveBtn.textContent = '💾 Salva sul mio telefono'; }
+    if (!Fam.code) { saveBtn.style.display = ''; saveBtn.textContent = '💾 Salva sul telefono'; }
     else if (activeTrip && !activeTrip.id) { saveBtn.style.display = ''; saveBtn.textContent = '☁️ Condividi con la famiglia'; }
     else saveBtn.style.display = 'none';
     const line = document.getElementById('fam-state');
@@ -1270,23 +1601,29 @@ function renderFamily() {
     if (Fam.code) {
         view.innerHTML = `
             <div class="sync-line" id="fam-state"></div>
-            <div class="hint">Le liste di famiglia si aggiornano in tempo reale su tutti i telefoni collegati: le spunte dell'altro le vedi subito.</div>
+            <div class="hint">Le liste di famiglia si aggiornano in tempo reale su tutti i telefoni collegati: le spunte dell'altro le vedi subito, e vedi anche quale lista sta modificando.</div>
+            <label>Codice famiglia</label>
             <div class="fam-code">${escapeHtml(Fam.code)}</div>
-            <div class="fam-btns">
+            <div class="row">
                 <button class="btn btn-main" onclick="shareFamilyLink()">📲 Invia il link</button>
                 <button class="btn btn-light" onclick="copyFamilyCode()">📋 Copia codice</button>
             </div>
-            <button class="btn btn-light" style="width:100%; margin-top:8px" onclick="leaveFamily()">Scollega questo telefono</button>`;
+            <label style="margin-top:14px">Questo telefono</label>
+            <div class="row">
+                <div style="padding:10px 0; font-weight:bold">${escapeHtml(device().name || 'Senza nome')}</div>
+                <button class="btn btn-light" style="flex:0 0 auto" onclick="askDeviceName(true)">✏️ Cambia nome</button>
+            </div>
+            <button class="btn btn-light wide" style="margin-top:10px" onclick="leaveFamily()">Scollega questo telefono</button>`;
     } else {
         const other = otherAppCode();
         view.innerHTML = `
             <div class="hint">Collegando i telefoni con il <b>codice famiglia</b>, le liste si vedono e si spuntano insieme, in tempo reale. Potete usare lo stesso codice di MenuCasa e del Ricettario.</div>
-            ${other ? `<button class="btn btn-main" style="margin-bottom:10px" onclick="joinFamily('${other.code}')">Usa il codice di ${other.app} (${other.code})</button>` : ''}
-            <div style="display:flex; gap:5px;">
+            ${other ? `<button class="btn btn-main wide" style="margin-bottom:10px" onclick="joinFamily('${other.code}')">Usa il codice di ${other.app} (${other.code})</button>` : ''}
+            <div class="row">
                 <input type="text" id="fam-code-input" placeholder="ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters">
-                <button class="btn btn-main" style="width:auto; flex-shrink:0; margin-bottom:10px" onclick="joinFamily(document.getElementById('fam-code-input').value)">Collega</button>
+                <button class="btn btn-main" style="flex:0 0 auto; margin-bottom:10px" onclick="joinFamily(document.getElementById('fam-code-input').value)">Collega</button>
             </div>
-            <button class="btn btn-light" style="width:100%" onclick="createFamily()">Crea un codice famiglia nuovo</button>`;
+            <button class="btn btn-light wide" onclick="createFamily()">Crea un codice famiglia nuovo</button>`;
     }
     paintFamilyBits();
 }
@@ -1300,11 +1637,12 @@ async function connectFamily(code, upload) {
     Fam.code = code;
     Fam.trips = {};
     Fam.base = null;
+    askDeviceName();
     if (upload) Fam.uploadLocal();
     Fam.saveLocal();
     renderFamily();
-    updateArchiveList();
-    if (activeTrip) render(true);
+    if (currentTab === 'viaggi') renderTrips();
+    render(true);
     await Fam.start();
     Fam.flushUploads();
 }
@@ -1337,7 +1675,7 @@ function waitAndOpenLatest(tries) {
     const ids = Object.entries(Fam.trips).sort((a, b) => (b[1].u || 0) - (a[1].u || 0)).map(x => x[0]);
     if (ids.length) {
         if (!activeTrip) openFamilyTrip(ids[0]);
-        else showToast(`Viaggio di famiglia: ${Fam.trips[ids[0]].name}`, 'APRI', () => openFamilyTrip(ids[0]), 8000);
+        else showToast(`Viaggio di famiglia: «${Fam.trips[ids[0]].name}»`, 'APRI', () => openFamilyTrip(ids[0]), 8000);
         return;
     }
     if (!Fam.serverSeen && tries < 20) setTimeout(() => waitAndOpenLatest(tries + 1), 500);
@@ -1353,8 +1691,8 @@ function leaveFamily() {
     if (activeTrip) delete activeTrip.id;
     Fam.setBase(null);
     renderFamily();
-    updateArchiveList();
-    if (activeTrip) render(true);
+    render(true);
+    if (currentTab === 'viaggi') renderTrips();
 }
 
 async function shareFamilyLink() {
@@ -1383,34 +1721,43 @@ function joinFromLink() {
 
 window.addEventListener('hashchange', () => { if (location.hash.includes('famiglia=')) joinFromLink(); });
 
+// Quando riapri l'app l'altro telefono lo sa; quando la chiudi smette di vederti "sulla lista"
+document.addEventListener('visibilitychange', () => Fam.pushPresence());
+setInterval(() => {
+    if (document.visibilityState === 'visible') Fam.pushPresence();
+}, 2 * 60 * 1000);
+setInterval(() => { paintPresence(); if (currentTab === 'viaggi') renderTrips(); }, 60 * 1000); // aggiorna "5 min fa"
+
 // ---------- Avvio ----------
-renderModuleChips();
+migrateLists();
+renderChips('season-chips', SEASONS, 'radio');
+renderChips('module-chips', MODULES, 'checkbox');
+setSeason(seasonOfToday());
 fillBaseListSelect();
 renderBaseList();
 Fam.load();
 
 window.onload = function() {
     renderFamily();
-    updateArchiveList();
-    if (!caricaDaLink()) {
+    let opened = caricaDaLink();
+    if (!opened) {
         const saved = readJson(CURRENT_KEY, null);
         if (saved) {
             try {
                 const trip = sanitizeTrip(saved);
                 if (!Fam.code) delete trip.id;
                 activeTrip = trip; // la base sincronizzata resta quella salvata, per non perdere modifiche offline
-                lastDeleted = null;
-                document.getElementById('meta-name').value = trip.name;
-                document.getElementById('days-count').value = trip.days;
-                document.getElementById('season').value = trip.season;
-                setSelectedModules(trip.modules || []);
-                showApp();
-                render(true);
+                sortCategories();
+                opened = true;
             } catch (e) { /* lista salvata non valida: si riparte da zero */ }
         }
     }
+    render(true);
+    showTab(opened ? 'lista' : (Fam.code && Object.keys(Fam.trips).length ? 'viaggi' : 'nuova'));
     joinFromLink();
     Fam.start();
+    // Telefono già collegato ma senza nome (collegato con la versione precedente): lo chiedo una volta
+    if (Fam.code && !device().name) setTimeout(() => askDeviceName(), 800);
 };
 </script>
 </body>
